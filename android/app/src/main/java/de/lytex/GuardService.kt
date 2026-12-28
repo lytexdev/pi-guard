@@ -66,9 +66,13 @@ class GuardService : Service() {
         }
     }
 
+    private val autoConnect = Runnable { work.execute { Vpn.autoConnect(this, store) } }
     private val networkChange = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) {
-            work.execute { Vpn.autoConnect(this@GuardService, store) }
+        override fun onAvailable(network: Network) = changed()
+        override fun onLost(network: Network) = changed() // mobile data may have been there all along
+        private fun changed() {
+            main.removeCallbacks(autoConnect)
+            main.postDelayed(autoConnect, NETWORK_SETTLES)
         }
     }
 
@@ -90,7 +94,7 @@ class GuardService : Service() {
         main.post(periodic)
         work.execute { Crashes.sendPending(this, store) }
         work.execute { Vpn.resume(this, store) }
-        getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(networkChange)
+        getSystemService(ConnectivityManager::class.java).registerNetworkCallback(Net.REAL, networkChange)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -156,6 +160,7 @@ class GuardService : Service() {
             override fun onMessage(webSocket: WebSocket, text: String) = received(JSONObject(text))
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 if (response?.code == 401) {
+                    Vpn.down(this@GuardService, store) // its access is gone too, and would leave the phone offline
                     store.forgetLogin()
                     main.post {
                         CookieManager.getInstance().removeAllCookies(null)
@@ -306,6 +311,7 @@ class GuardService : Service() {
         private const val UPDATE_EVERY = 3 * 3600_000L
         private const val ALERT_BASE = 100
         private const val RETRY_AFTER = 15_000L
+        private const val NETWORK_SETTLES = 3_000L
         private const val RETRY_MAX = 300_000L
         private const val REPORT_EVERY = 15 * 60_000L
         private const val RING_FOR = 120_000L

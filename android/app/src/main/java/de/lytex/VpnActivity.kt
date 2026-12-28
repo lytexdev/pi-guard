@@ -43,7 +43,7 @@ class VpnActivity : AppCompatActivity() {
         setContentView(R.layout.activity_vpn)
         store = Store(this)
         findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
-        findViewById<Button>(R.id.toggle).setOnClickListener { if (Vpn.running) disconnect() else connect() }
+        findViewById<Button>(R.id.toggle).setOnClickListener { if (Vpn.active) disconnect() else connect() }
         findViewById<Button>(R.id.phone_settings).setOnClickListener { phoneSettings() }
         findViewById<Button>(R.id.split).setOnClickListener { chooseApps() }
         findViewById<CompoundButton>(R.id.auto).apply {
@@ -69,7 +69,7 @@ class VpnActivity : AppCompatActivity() {
         work { Vpn.up(this, store) }
     }
 
-    private fun disconnect() = work { Vpn.down(this, store) }
+    private fun disconnect() = work { Vpn.disconnect(this, store) }
 
     private fun work(job: () -> Unit) {
         busy = true
@@ -80,6 +80,8 @@ class VpnActivity : AppCompatActivity() {
                 null
             } catch (e: Vpn.Failed) {
                 e.problem
+            } catch (_: Exception) {
+                Vpn.Problem.FAILED
             }
             runOnUiThread {
                 busy = false
@@ -110,7 +112,7 @@ class VpnActivity : AppCompatActivity() {
             }
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 store.vpnExcluded = chosen
-                if (Vpn.running) work { Vpn.reconnect(this, store) }
+                if (Vpn.active) work { Vpn.reconnect(this, store) }
             }.setNegativeButton(R.string.cancel, null).show()
     }
 
@@ -119,12 +121,15 @@ class VpnActivity : AppCompatActivity() {
     private fun show() {
         val status = Vpn.status()
         val now = System.currentTimeMillis()
-        val fresh = status != null && now - status.handshake < HANDSHAKE_VALID
-        val waiting = status != null && !fresh && now - Vpn.upSince < PATIENCE
+        val active = Vpn.active
+        val fresh = status != null && Vpn.connected && now - status.handshake < HANDSHAKE_VALID
+        val since = Vpn.searchingSince
+        val waiting = active && !fresh && (since == 0L || now - since < PATIENCE)
+        val problem = Vpn.trouble ?: problem
         val (title, color) = when {
             busy || waiting -> R.string.vpn_connecting to R.attr.pgWarn
             fresh -> R.string.vpn_on to R.attr.pgOk
-            status != null -> R.string.vpn_no_answer to R.attr.pgDanger
+            active -> R.string.vpn_no_answer to R.attr.pgDanger
             problem != null -> R.string.vpn_failed to R.attr.pgDanger
             else -> R.string.vpn_off to R.attr.pgMuted
         }
@@ -134,7 +139,7 @@ class VpnActivity : AppCompatActivity() {
         detail.setText(when {
             busy || waiting -> R.string.vpn_off_text
             fresh -> R.string.vpn_on_text
-            status != null -> R.string.vpn_no_answer_text
+            active && problem == null -> R.string.vpn_no_answer_text
             else -> when (problem) {
                 Vpn.Problem.NOT_PAIRED -> R.string.vpn_not_paired
                 Vpn.Problem.AWAY -> R.string.vpn_away
@@ -148,7 +153,7 @@ class VpnActivity : AppCompatActivity() {
         if (fresh && !busy) detail.append(" " + getString(if (Vpn.quantum) R.string.vpn_quantum else R.string.vpn_classic))
         findViewById<Button>(R.id.toggle).apply {
             isEnabled = !busy
-            setText(if (status != null) R.string.disconnect_vpn else R.string.connect_vpn)
+            setText(if (active) R.string.disconnect_vpn else R.string.connect_vpn)
         }
         val access = Vpn.access(store)
         row(R.id.device, store.vpnName ?: if (access == null) getString(R.string.vpn_waiting) else null)
@@ -180,6 +185,6 @@ class VpnActivity : AppCompatActivity() {
 
     private companion object {
         const val HANDSHAKE_VALID = 200_000L // WireGuard renews every two minutes while connected
-        const val PATIENCE = 20_000L
+        const val PATIENCE = 45_000L // some ways, each with two keys
     }
 }

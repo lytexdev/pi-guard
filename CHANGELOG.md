@@ -8,6 +8,29 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- Phone app, VPN that sometimes did not work or kept connecting:
+  - After one failed attempt, for example while changing networks or after a restart without internet, the app gave up
+    although the VPN was wanted. It now stays at it until someone disconnects.
+  - A dead tunnel was only noticed after three minutes. The app looks when the network changes, when the screen comes
+    on, or when nothing comes back, and leaves a tunnel that works alone.
+  - After a restart of the app the Pi refused it for up to 215 seconds, because only the app's memory held the last
+    quantum-resistant key. It is kept encrypted now, for the few minutes it is valid, as on computers.
+  - The tunnel was replaced before the Pi had confirmed a new key; if that last packet got lost, both had different keys.
+  - *Connect automatically* mistook the app's own tunnel for a new network, and connected again right after
+    *Disconnect*. It now waits until the phone was home again.
+  - While home does not answer, the app tries less and less often instead of restarting the tunnel every 12 seconds.
+    In a Wi-Fi it also tries the Pi's own address, for routers that do not lead back in from inside.
+  - Once the login was removed in the dashboard, the tunnel stayed up without an access, and the phone had no internet.
+
+### Security
+
+- *Connect automatically* checks pi-guard's certificate before it believes the phone is home. Before, any network with a
+  device answering like pi-guard could keep the VPN off.
+- Desktop app: `tar`, `cross-spawn`, `minimatch` and `semver`, used only for building it, are at versions without known
+  vulnerabilities.
+
+### Fixed
+
 - The round accessibility button covered *More* in the tab bar between 800 and 860 pixels (tablets, phones lying
   down); the floating buttons now sit above the tab bar and the phone's gesture bar wherever the tab bar shows.
 - *Devices & cameras* showed *Detection* twice and two sections called *Sound*; the switches are *Recording and

@@ -58,4 +58,5 @@ dependencies {
     implementation(files("build/awg/amneziawg-tunnel.aar"))
     implementation("androidx.annotation:annotation:1.7.1") // what the library needs; a file brings no dependencies
     implementation("androidx.collection:collection:1.4.0")
+    testImplementation("junit:junit:4.13.2")
 }

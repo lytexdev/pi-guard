@@ -28,7 +28,8 @@ home network, and viewers may only watch. Remove a phone under *System → Updat
   a restart. Android runs one VPN at a time: connecting replaces the WireGuard app, and if that app is set to
   always-on, Android refuses and the app explains how to turn that off. PiGuard can be the always-on VPN itself.
   With several [ways home](network.md#ways-home-from-outside) set up, it tries them in turn and shows which one
-  it uses. With Tailscale, it finds the dashboard at that address by itself.
+  it uses. Until you disconnect, the app stays at it: it checks the tunnel when the network changes or the screen comes
+  on, and tries less often while home does not answer. In a Wi-Fi it also tries the Pi's own address. With Tailscale, it finds the dashboard at that address by itself.
   The first access needs the app opened once at home or through another VPN. WireGuard must be set up on pi-guard.
   Do this once at home. All traffic then goes through your home.
 - **Find a phone:** on the **Find devices** page (navigation, under *More* on phones; also under *System →
@@ -42,7 +43,7 @@ home network, and viewers may only watch. Remove a phone under *System → Updat
   in the map chosen as *Map for places* (`PI_GUARD_MAP_PROVIDER`): OpenStreetMap, Google Maps, Apple Maps, Bing, HERE,
   or the map app of the device. That map's company learns the place only when someone opens the link.
 - **VPN options:** on the VPN screen, *Apps past the VPN* is split tunneling, *Connect automatically* connects whenever
-  pi-guard cannot be reached directly. Kill switch and lockdown are Android's own always-on VPN with *Block connections
+  pi-guard cannot be reached directly. After you disconnect yourself, it waits until the phone was home again. Kill switch and lockdown are Android's own always-on VPN with *Block connections
   without VPN*, which is the most reliable place for them: the system itself blocks everything past the tunnel.
 - **Updates:** come from your pi-guard once a day on Wi-Fi; the pi-guard gets new signed versions from GitHub by itself. The first one asks for a tap, after that the app updates
   itself on Android 12 and newer. See [updates.md](updates.md).
@@ -85,6 +86,9 @@ On a phone the dashboard's settings are a list: tap a section to open it, and th
 The app asks for the camera only when you take pictures of a trusted person in the dashboard.
 
 ## Building and signing
+
+Tests: `cd android && JAVA_HOME=/usr/lib/jvm/java-17-openjdk ./gradlew testDebugUnitTest` (after one run of the script
+below, which builds the libraries).
 
 ```bash
 ./scripts/build-android.sh 1.0.0                  # signed APK

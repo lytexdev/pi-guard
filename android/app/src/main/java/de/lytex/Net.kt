@@ -2,6 +2,8 @@ package de.lytex
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -29,6 +31,8 @@ import javax.net.ssl.X509TrustManager
 object Net {
     private val json = "application/json".toMediaType()
     const val PORT = 8443
+    /** Networks with internet that are no VPN: the app's own tunnel must not look like a new network to it. */
+    val REAL: NetworkRequest = NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build()
 
     fun parseCertificate(pem: String): X509Certificate =
         CertificateFactory.getInstance("X.509").generateCertificate(ByteArrayInputStream(pem.toByteArray())) as X509Certificate
@@ -94,8 +98,14 @@ object Net {
             .connectTimeout(3, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS).build()
     }
 
-    fun isPiGuard(url: String): Boolean = try {
-        firstContact().newCall(Request.Builder().url("$url/api/hello").build()).execute().use {
+    fun isPiGuard(url: String): Boolean = saysHello(firstContact(), url)
+
+    /** The same for a paired phone, with the certificate checked: a stranger's network cannot pass for home. */
+    fun isHome(store: Store, url: String): Boolean =
+        saysHello(client(store).newBuilder().connectTimeout(3, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS).build(), url)
+
+    private fun saysHello(client: OkHttpClient, url: String): Boolean = try {
+        client.newCall(Request.Builder().url("$url/api/hello").build()).execute().use {
             it.isSuccessful && JSONObject(it.body!!.string()).optString("app") == "pi-guard"
         }
     } catch (_: Exception) {
@@ -113,8 +123,8 @@ object Net {
     /** Away from home the dashboard may answer elsewhere, for example over Tailscale. Blocks. */
     fun pick(store: Store) {
         val now = store.url ?: return
-        if (isPiGuard(now)) return
-        store.addresses.firstOrNull { it != now && isPiGuard(it) }?.let { store.url = it }
+        if (isHome(store, now)) return
+        store.addresses.firstOrNull { it != now && isHome(store, it) }?.let { store.url = it }
     }
 
     /** Looks for pi-guard in this phone's /24 network. */

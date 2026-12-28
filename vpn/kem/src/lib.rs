@@ -136,6 +136,14 @@ pub fn device<S: Read + Write>(stream: &mut S, start: &[u8; KEY_SIZE]) -> Result
     Ok(key)
 }
 
+/// Waits until the Pi closes the connection, which it does after setting the key. A device that
+/// replaces its tunnel with the new key must do this first: the last proof may still be on its way
+/// in the old tunnel, and the Pi would never switch.
+pub fn finish(stream: &mut std::net::TcpStream) {
+    let _ = stream.shutdown(std::net::Shutdown::Write);
+    let _ = io::copy(&mut stream.take(PROOF as u64), &mut io::sink());
+}
+
 /// The Pi's side, for a device already known by its address in the tunnel.
 pub fn pi<S: Read + Write>(stream: &mut S, start: &[u8; KEY_SIZE]) -> Result<Key, Failure> {
     let mut hello = vec![0u8; HELLO];
@@ -187,6 +195,27 @@ mod tests {
         let mine = device(&mut stream, &device_start);
         drop(stream);
         (mine, other.join().unwrap())
+    }
+
+    #[test]
+    fn a_device_waits_until_the_pi_has_set_the_key() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::Arc;
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let set = Arc::new(AtomicBool::new(false));
+        let on_pi = set.clone();
+        let other = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            pi(&mut stream, &[7; KEY_SIZE]).unwrap();
+            thread::sleep(std::time::Duration::from_millis(200));
+            on_pi.store(true, Ordering::SeqCst);
+        });
+        let mut stream = TcpStream::connect(address).unwrap();
+        device(&mut stream, &[7; KEY_SIZE]).unwrap();
+        finish(&mut stream);
+        assert!(set.load(Ordering::SeqCst));
+        other.join().unwrap();
     }
 
     /// Sends what it is given, then keeps what comes back.

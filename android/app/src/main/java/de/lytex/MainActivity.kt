@@ -239,7 +239,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        findViewById<ImageButton>(R.id.vpn_open).imageTintList = ColorStateList.valueOf(Look.color(this, if (Vpn.running) R.attr.pgOk else R.attr.pgText))
+        findViewById<ImageButton>(R.id.vpn_open).imageTintList = ColorStateList.valueOf(Look.color(this, if (Vpn.connected) R.attr.pgOk else R.attr.pgText))
         if (Vpn.running && offline.visibility == View.VISIBLE) open()
         val app = application as PiGuardApp
         if (store.locked && SystemClock.elapsedRealtime() - app.leftAt > LOCK_AFTER) {

@@ -85,7 +85,7 @@ class AppSettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        vpnState.setText(if (Vpn.running) R.string.vpn_on else R.string.vpn_off)
+        vpnState.setText(if (Vpn.connected) R.string.vpn_on else R.string.vpn_off)
     }
 
     private fun chooseLook() {

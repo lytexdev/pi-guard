@@ -27,7 +27,8 @@ Handy; sein Schlüssel gilt dann sofort nicht mehr.
   sich nach einem Neustart wieder. Android erlaubt nur ein VPN gleichzeitig: Verbinden ersetzt die WireGuard-App. Ist
   diese auf „durchgehend aktiv“ gestellt, lehnt Android ab, und die App erklärt, wie du das ausschaltest. PiGuard kann
   auch selbst das durchgehend aktive VPN sein. Sind mehrere [Wege](netzwerk.md#wege-von-unterwegs) eingerichtet, probiert sie diese der Reihe nach und zeigt, welcher gerade
-  läuft. Mit Tailscale findet sie das Dashboard selbst unter dieser Adresse. Für den ersten Zugang muss die App einmal zu Hause oder über ein
+  läuft. Bis du trennst, bleibt die App dran: Sie prüft den Tunnel, wenn das Netz wechselt oder der Bildschirm angeht, und
+  versucht es seltener, solange dein Zuhause nicht antwortet. Im WLAN probiert sie auch die Adresse des Pi dort. Mit Tailscale findet sie das Dashboard selbst unter dieser Adresse. Für den ersten Zugang muss die App einmal zu Hause oder über ein
   anderes VPN geöffnet werden. WireGuard muss auf pi-guard eingerichtet sein.
   Mach das einmal zu Hause. Der gesamte Verkehr läuft dann über dein Zuhause.
 - **Handy finden:** auf der Seite **Geräte finden** (Navigation, auf dem Handy unter *Mehr*; auch unter *System →
@@ -42,7 +43,7 @@ Handy; sein Schlüssel gilt dann sofort nicht mehr.
   Google Maps, Apple Karten, Bing, HERE oder die Karten-App des Geräts. Der Kartenanbieter erfährt den Ort erst, wenn
   jemand den Link öffnet.
 - **VPN-Optionen:** Auf dem VPN-Bildschirm ist *Apps am VPN vorbei* das Split-Tunneling, *Automatisch verbinden* verbindet,
-  sobald pi-guard nicht direkt erreichbar ist. Kill Switch und Lockdown sind Androids „Durchgehend aktives VPN“ mit
+  sobald pi-guard nicht direkt erreichbar ist. Trennst du selbst, wartet es, bis das Handy wieder zu Hause war. Kill Switch und Lockdown sind Androids „Durchgehend aktives VPN“ mit
   „Verbindungen ohne VPN blockieren“: Das System selbst sperrt dann alles, was am Tunnel vorbei ginge.
 - **Updates:** kommen einmal am Tag im WLAN von deinem pi-guard; der holt neue signierte Versionen selbst von GitHub. Das erste fragt nach einem Tippen, danach aktualisiert
   sich die App ab Android 12 selbst.

@@ -241,7 +241,8 @@ What to know:
 
 - If a device goes silent for more than 200 seconds, the Pi returns to its starting key, because the device may only know
   that one after a restart. A device tries its last key first, then the starting one. So a phone waking from a long
-  sleep can need some seconds more.
+  sleep can need some seconds more. The phone app keeps its last key encrypted with the Android Keystore and trusts it
+  for 190 seconds after the last contact, so it is back at once after a restart of the app.
 - If the exchange fails, the tunnel keeps running on the starting key, and the app shows it as classic encryption.
 - One exchange moves about 25 KB and takes around a third of a second of processor time on a Pi 4.
 - ML-KEM is a NIST standard. The implementation we use has had no formal audit as far as we know, and HQC is newer.

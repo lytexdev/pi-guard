@@ -75,6 +75,14 @@ class Store(context: Context) {
     var vpnEndpoint: String?
         get() = prefs.getString("vpn_endpoint", null)
         set(value) = prefs.edit().putString("vpn_endpoint", value).apply()
+    /** When the Pi last greeted, and the key from the last exchange; only for coming back within minutes. */
+    var vpnKey: String?
+        get() = runCatching { secret("vpn_key") }.getOrNull()
+        set(value) = putSecret("vpn_key", value)
+    /** The person disconnected: automatic connecting waits until the phone was home again. */
+    var vpnHeld: Boolean
+        get() = prefs.getBoolean("vpn_held", false)
+        set(value) = prefs.edit().putBoolean("vpn_held", value).apply()
     /** Every address the dashboard was found at or named. */
     var addresses: List<String>
         get() = prefs.getString("addresses", null)?.split('\n').orEmpty()
@@ -144,6 +152,7 @@ class Store(context: Context) {
     fun forgetLogin() {
         token = null
         vpnConfig = null
+        vpnKey = null
         vpnWanted = false
     }
 

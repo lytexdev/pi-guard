@@ -63,7 +63,7 @@
     <string name="look_done">Geändert. Es kann einen Moment dauern, bis es erscheint.</string>
     <string name="update_ready">Tippen, um das Update zu installieren</string>
     <string name="vpn_auto">Automatisch verbinden</string>
-    <string name="vpn_auto_hint">Immer, wenn dieses Handy pi-guard nicht direkt erreicht, zum Beispiel unterwegs.</string>
+    <string name="vpn_auto_hint">Immer, wenn dieses Handy pi-guard nicht direkt erreicht, zum Beispiel unterwegs. Trennst du selbst, wartet es, bis das Handy wieder zu Hause war.</string>
     <string name="vpn_split">Apps am VPN vorbei (Split-Tunneling)</string>
     <string name="vpn_open">VPN öffnen</string>
     <string name="vpn_connecting">Verbinde …</string>

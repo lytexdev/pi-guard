@@ -63,7 +63,7 @@
     <string name="look_done">Changed. It can take a moment to appear.</string>
     <string name="update_ready">Tap to install the update</string>
     <string name="vpn_auto">Connect automatically</string>
-    <string name="vpn_auto_hint">Whenever this phone cannot reach pi-guard directly, for example away from home.</string>
+    <string name="vpn_auto_hint">Whenever this phone cannot reach pi-guard directly, for example away from home. After you disconnect yourself, it waits until this phone was home again.</string>
     <string name="vpn_split">Apps past the VPN (split tunneling)</string>
     <string name="vpn_open">Open VPN</string>
     <string name="vpn_connecting">Connecting…</string>
