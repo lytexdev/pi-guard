@@ -111,10 +111,13 @@
   "desktopName": "pi-guard-desktop.desktop",
   "overrides": {
     "@electron/universal": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.8"
     },
     "app-builder-lib": {
-      "minimatch": "^11.0.1"
-    }
+      "minimatch": "^11.0.8",
+      "semver": "^7.8.6"
+    },
+    "cross-spawn": "^7.1.2",
+    "tar": "^8.2.3"
   }
 }
